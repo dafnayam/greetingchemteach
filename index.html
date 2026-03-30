@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>סוד האלכימאי: המסע הדיגיטלי לחירות</title>
+    <meta property="og:title" content="סוד האלכימאי: המסע הדיגיטלי לחירות">
+    <meta property="og:description" content="הצטרפו לניסוי האלכימאי לחירות הפדגוגית!">
+    <meta property="og:image" content="https://i.imgur.com/KZgP57n.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&family=Amatic+SC:wght@400;700&display=swap');
+        
+        :root {
+            --bg-intro: url('https://i.imgur.com/KZgP57n.png');
+            --bg-parchment: url('https://i.imgur.com/lglAxyk.png');
+            --bg-lab: url('https://i.imgur.com/XVX5UNs.png');
+        }
+
+        body, html { height: 100%; margin: 0; font-family: 'Assistant', sans-serif; overflow: hidden; }
+        .screen { display: none; height: 100vh; width: 100vw; background-size: cover; background-position: center; position: relative; overflow-y: auto; }
+        .active-screen { display: flex; flex-direction: column; }
+        .handwritten { font-family: 'Amatic SC', cursive; font-size: 2.5rem; line-height: 1.1; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(5px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.3); }
+        .btn-gold { background: linear-gradient(45deg, #d4af37, #f9d71c); color: #1a202c; box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: all 0.3s ease; }
+        .drop-zone { border-bottom: 3px dashed #8b4513; min-width: 120px; display: inline-block; height: 2.2rem; vertical-align: middle; margin: 0 8px; text-align: center; cursor: pointer; }
+        .drop-zone.filled { border-bottom: 3px solid #2d3748; color: #1a202c; font-weight: bold; }
+        .word-pill { cursor: pointer; background: #fff; border: 2px solid #d2b48c; padding: 10px 24px; border-radius: 12px; font-weight: bold; box-shadow: 2px 2px 8px rgba(0,0,0,0.15); transition: all 0.2s; touch-action: none; }
+        .word-pill.selected { outline: 4px solid #3b82f6; transform: scale(1.05); }
+        #timer-container { position: fixed; top: 15px; left: 15px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.9); padding: 8px 15px; border-radius: 50px; z-index: 1000; }
+        #clock-img { width: 45px; height: 45px; object-fit: contain; }
+        .final-slot { width: 120px; height: 60px; border: 3px dashed #cbd5e1; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.5); cursor: pointer; }
+        .final-slot.filled { border-style: solid; border-color: #3b82f6; }
+    </style>
+</head>
+<body dir="rtl">
+
+    <div id="timer-container" class="hidden">
+        <img src="https://i.imgur.com/ExWEOA1.png" id="clock-img" alt="שעון">
+        <span id="timer-text" class="text-2xl font-bold text-blue-700 tabular-nums">00:00</span>
+    </div>
+
+    <div id="screen-intro" class="screen active-screen p-6" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), var(--bg-intro);">
+        <div class="m-auto text-center text-white max-w-3xl">
+            <h1 class="text-5xl md:text-7xl font-black mb-6">סוד האלכימאי: המסע הדיגיטלי לחירות</h1>
+            <p class="text-2xl md:text-3xl font-light mb-8">לקהילה מורי הכימיה </p>
+            <button onclick="startExperiment()" class="btn-gold px-16 py-6 rounded-full text-3xl font-bold">התחלת הניסוי</button>
+        </div>
+    </div>
+
+    <div id="screen-station-1" class="screen p-4 md:p-12" style="background-image: linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)), var(--bg-parchment);">
+        <div class="max-w-4xl m-auto w-full glass-panel p-8 shadow-2xl">
+            <h2 class="text-2xl font-bold text-slate-800 mb-8 border-b-2 border-slate-400 pb-2">יש ללחוץ על המילים במחסן המילים ואז על המקום המתאים במשפט</h2>
+            <div class="handwritten text-slate-900 mb-12 p-4 text-center">
+                בקהילה שלנו אנחנו לא פועלים כ<span id="drop-1" class="drop-zone" onclick="handleZoneClick(this)"></span> בודדים אלא כ<span id="drop-2" class="drop-zone" onclick="handleZoneClick(this)"></span>. כמו בקשר קוולנטי, <span id="drop-3" class="drop-zone" onclick="handleZoneClick(this)"></span> של ידע וכלים יוצר מבנה יציב וחזק יותר.
+            </div>
+            <div class="bg-white/60 p-8 rounded-3xl"><h3 class="text-center font-bold mb-4">מחסן מילים</h3><div id="word-bank-1" class="flex flex-wrap gap-6 justify-center"></div></div>
+            <div id="s1-success" class="hidden text-center mt-8 p-6 bg-green-100/90 rounded-2xl"><p class="text-3xl font-bold text-green-800 handwritten">מצויין! המילה: שמח</p><button onclick="changeScreen(3)" class="mt-4 bg-slate-800 text-white px-12 py-3 rounded-full">לתחנה הבאה</button></div>
+        </div>
+    </div>
+
+    <div id="screen-station-2" class="screen p-4 md:p-12" style="background-image: linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)), var(--bg-lab);">
+        <div class="max-w-4xl m-auto w-full glass-panel p-8 shadow-2xl">
+            <h2 class="text-3xl font-bold text-slate-800 border-b-2 pb-2 mb-6">תחנה 2: שינוי מצב צבירה</h2>
+            <div class="handwritten text-slate-900 mb-6 bg-white/30 p-4 rounded-xl text-center">חג הפסח מסמל את היציאה מעבדות לחופשי...</div>
+            <div class="relative h-64 bg-blue-50/40 rounded-3xl flex items-center justify-center overflow-hidden" id="melt-container"><div id="atoms-container" class="absolute inset-0"></div><div id="ice-block" class="text-9xl">🧊</div></div>
+            <div class="text-center mt-8"><p id="temp-label" class="text-2xl font-bold text-orange-600 mb-4">0°C</p><button id="heat-btn" onclick="applyHeat()" class="bg-orange-500 text-white px-14 py-4 rounded-full text-xl font-bold">לחצו לחימום 🔥</button></div>
+            <div id="s2-success" class="hidden text-center mt-6 p-6 bg-green-100/90 rounded-2xl"><p class="text-3xl font-bold text-green-800 handwritten">הקוד: פסח</p><button onclick="changeScreen(4)" class="mt-4 bg-slate-800 text-white px-12 py-3 rounded-full">לתחנה האחרונה</button></div>
+        </div>
+    </div>
+
+    <div id="screen-station-3" class="screen p-4 md:p-12" style="background-image: linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0.1)), var(--bg-parchment);">
+        <div class="max-w-4xl m-auto w-full p-8">
+            <h2 class="text-3xl font-bold text-slate-800 border-b-2 border-slate-400 pb-2 mb-6">תחנה 3: אנרגיית השפעול</h2>
+            <div class="handwritten text-slate-900 mb-6 p-4 text-center">העבודה בקהילה עוזרת בהאצת התהליך.</div>
+            <svg viewBox="0 0 400 220" class="w-full h-auto overflow-visible" id="reaction-svg">
+                <line x1="40" y1="180" x2="40" y2="25" stroke="#475569" stroke-width="2" marker-end="url(#arrow-up)" />
+                <line x1="40" y1="180" x2="380" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arrow-right)" />
+                <path id="reaction-path" d="M 40 120 C 100 120, 150 80, 220 80 C 300 80, 320 160, 380 160" fill="none" stroke="#3b82f6" stroke-width="4" />
+                <g id="flask-group"><image href="https://i.imgur.com/Q7cwJAf.png" x="-25" y="-35" width="50" height="50" /></g>
+                <defs><marker id="arrow-up" viewBox="0 0 10 10" refX="5" refY="0" markerWidth="6" markerHeight="6" orient="0"><path d="M 0 10 L 5 0 L 10 10 z" fill="#475569" /></marker>
+                <marker id="arrow-right" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" /></marker></defs>
+            </svg>
+            <div class="text-center mt-8"><button onclick="startReaction()" class="bg-blue-600 text-white px-12 py-5 rounded-full text-xl font-bold">הפעלת קטליזטור! 🚀</button></div>
+            <div id="s3-success" class="hidden text-center mt-8 p-6 bg-green-100/90 rounded-2xl"><p class="text-3xl font-bold text-green-800 handwritten">הקוד: חג</p><button onclick="changeScreen(5)" class="mt-4 bg-slate-800 text-white px-12 py-3 rounded-full">לסיכום</button></div>
+        </div>
+    </div>
+
+    <div id="screen-station-final" class="screen p-4 md:p-12" style="background-image: linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.5)), var(--bg-lab);">
+        <div class="max-w-4xl m-auto w-full glass-panel p-10 text-center">
+            <h2 class="text-4xl font-bold mb-8 handwritten">סדרו את המשפט החגיגי:</h2>
+            <div class="flex justify-center gap-6 mb-12">
+                <div id="final-slot-1" class="final-slot" onclick="handleFinalSlotClick(this)"></div>
+                <div id="final-slot-2" class="final-slot" onclick="handleFinalSlotClick(this)"></div>
+                <div id="final-slot-3" class="final-slot" onclick="handleFinalSlotClick(this)"></div>
+            </div>
+            <div id="final-word-bank" class="flex justify-center gap-8 p-6 bg-white/40 rounded-2xl"></div>
+            <div id="final-success-btn" class="hidden mt-10"><button onclick="changeScreen(6)" class="bg-blue-600 text-white px-16 py-6 rounded-full text-3xl font-bold animate-bounce">לפתיחת הברכה! ✨</button></div>
+        </div>
+    </div>
+
+    <div id="screen-outro" class="screen p-6" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), var(--bg-intro);">
+        <div class="m-auto text-center w-full max-w-4xl bg-white/95 p-12 rounded-[3rem] shadow-2xl text-right">
+            <h2 class="text-6xl font-black text-blue-600 text-center mb-10">חג פסח שמח!</h2>
+            <p class="text-2xl mb-8 leading-relaxed">מאחלות לכם חג של התחדשות ושל המון תגובות כימיות חיוביות.</p>
+            <p class="text-slate-900 font-bold handwritten text-4xl">באהבה, הדס ודפנה</p>
+            <button onclick="location.reload()" class="mt-8 text-blue-600 underline">שחקו שוב</button>
+        </div>
+    </div>
+
+    <script>
+        let startTime, timerInterval, heatLevel = 0, selectedPill = null, audioCtx = null;
+        const finalOrder = ['חג', 'פסח', 'שמח'];
+
+        function changeScreen(n) {
+            deselectAll();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+            const ids = ['screen-intro', 'screen-station-1', 'screen-station-2', 'screen-station-3', 'screen-station-final', 'screen-outro'];
+            if(n === 5) setupFinalStation();
+            document.getElementById(ids[n-1]).classList.add('active-screen');
+        }
+
+        function startExperiment() {
+            document.getElementById('timer-container').classList.remove('hidden');
+            startTime = new Date();
+            timerInterval = setInterval(() => {
+                const diff = Math.floor((new Date() - startTime) / 1000);
+                document.getElementById('timer-text').innerText = `${Math.floor(diff/60).toString().padStart(2,'0')}:${(diff%60).toString().padStart(2,'0')}`;
+            }, 1000);
+            const bank1 = document.getElementById('word-bank-1');
+            ['אטומים', 'תרכובת', 'שיתוף'].sort(() => Math.random() - 0.5).forEach(w => bank1.appendChild(createWordPill(w)));
+            changeScreen(2);
+        }
+
+        function deselectAll() { if (selectedPill) selectedPill.classList.remove('selected'); selectedPill = null; }
+
+        function createWordPill(text) {
+            const div = document.createElement('div');
+            div.className = 'word-pill'; div.innerText = text; div.dataset.word = text; div.id = 'w' + Math.random().toString(36).substr(2,5);
+            div.onclick = (e) => { e.stopPropagation(); if (selectedPill === div) deselectAll(); else { deselectAll(); selectedPill = div; div.classList.add('selected'); } };
+            return div;
+        }
+
+        function handleZoneClick(zone) {
+            if (!selectedPill) return;
+            const correct = {'drop-1': 'אטומים', 'drop-2': 'תרכובת', 'drop-3': 'שיתוף'};
+            if (correct[zone.id] === selectedPill.dataset.word) {
+                zone.innerText = selectedPill.dataset.word; zone.classList.add('filled');
+                selectedPill.style.visibility = 'hidden'; deselectAll();
+                if(['drop-1', 'drop-2', 'drop-3'].every(id => document.getElementById(id).classList.contains('filled'))) document.getElementById('s1-success').classList.remove('hidden');
+            } else { shake(selectedPill); }
+        }
+
+        function applyHeat() {
+            heatLevel += 10; if(heatLevel > 100) heatLevel = 100;
+            document.getElementById('temp-label').innerText = `${heatLevel}°C`;
+            const ice = document.getElementById('ice-block');
+            ice.style.opacity = (100 - heatLevel) / 100; ice.style.transform = `scale(${1 - heatLevel/100})`;
+            if(heatLevel >= 100) { document.getElementById('s2-success').classList.remove('hidden'); spawnMolecules(); }
+        }
+
+        function spawnMolecules() {
+            const container = document.getElementById('atoms-container');
+            for(let i=0; i<30; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'absolute bg-blue-400 rounded-full w-4 h-4 opacity-40';
+                dot.style.left = Math.random() * 100 + '%'; dot.style.top = Math.random() * 100 + '%';
+                container.appendChild(dot);
+            }
+        }
+
+        function startReaction() {
+            const path = document.getElementById('reaction-path'), flask = document.getElementById('flask-group'), len = path.getTotalLength();
+            let prog = 0;
+            const animate = () => {
+                prog += 0.007; if(prog > 1) prog = 1;
+                const pt = path.getPointAtLength(prog * len);
+                flask.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
+                if(prog < 1) requestAnimationFrame(animate); else document.getElementById('s3-success').classList.remove('hidden');
+            };
+            animate();
+        }
+
+        function setupFinalStation() {
+            const bank = document.getElementById('final-word-bank'); bank.innerHTML = '';
+            [...finalOrder].sort(() => Math.random() - 0.5).forEach(w => bank.appendChild(createWordPill(w)));
+        }
+
+        function handleFinalSlotClick(zone) {
+            if (!selectedPill || zone.children.length > 0) return;
+            zone.appendChild(selectedPill); zone.classList.add('filled');
+            const current = ['final-slot-1','final-slot-2','final-slot-3'].map(s => document.getElementById(s).children[0]?.dataset.word || '');
+            if(current.every((w,i) => w === finalOrder[i])) document.getElementById('final-success-btn').classList.remove('hidden');
+            deselectAll();
+        }
+
+        function shake(el) { el.style.transform = 'translateX(10px)'; setTimeout(() => el.style.transform = 'translateX(0)', 100); }
+        function finishGame() { clearInterval(timerInterval); confetti({ particleCount: 200, spread: 100 }); }
+        window.onclick = () => deselectAll();
+    </script>
+</body>
+</html>
